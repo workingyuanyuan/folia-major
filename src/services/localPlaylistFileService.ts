@@ -188,9 +188,11 @@ export const importLocalPlaylistFile = async (
 
 const getExportPath = (song: LocalSong, sharedRoot: string | null): string => {
     const path = normalizeM3uPath(song.filePath) || song.filePath.replace(/\\/g, '/');
-    return sharedRoot && path.startsWith(`${sharedRoot}/`)
+    const relativePath = sharedRoot && path.startsWith(`${sharedRoot}/`)
         ? path.slice(sharedRoot.length + 1)
         : path;
+    // A leading # would turn the path into an M3U comment or directive.
+    return relativePath.startsWith(M3U_COMMENT_PREFIX) ? `./${relativePath}` : relativePath;
 };
 
 export const serializeLocalPlaylistToM3u8 = (

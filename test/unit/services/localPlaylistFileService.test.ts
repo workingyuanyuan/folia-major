@@ -130,6 +130,27 @@ describe('localPlaylistFileService', () => {
         expect(output).not.toContain('Library/Album');
     });
 
+    it.each([
+        'Library/#01.mp3',
+        'Library/#Album/01.mp3',
+        '#Library/Album/01.mp3',
+    ])('round-trips %s without treating its path as an M3U comment', filePath => {
+        const songs = [
+            createSong('plain', 'Library/02.mp3'),
+            createSong('hash', filePath),
+        ];
+        const playlist: LocalPlaylist = {
+            id: 'playlist',
+            name: 'Mixed tracks',
+            songIds: ['hash', 'plain'],
+            createdAt: 1,
+            updatedAt: 1,
+        };
+
+        const parsed = parseM3uPlaylist(serializeLocalPlaylistToM3u8(playlist, songs));
+        expect(matchM3uPathsToLocalSongs(parsed.paths, songs).matchedSongIds).toEqual(playlist.songIds);
+    });
+
     it('keeps imported root names when a playlist spans multiple roots', () => {
         const songs = [
             createSong('one', 'LibraryA/Album/01.mp3'),
